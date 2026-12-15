@@ -33,7 +33,7 @@ Evaluation set -> RAG service -> retrieval metrics + answer heuristics -> JSON r
 Core package: `src/rag_compliance_assistant`
 
 - `api/`: FastAPI app, schemas, dependency wiring.
-- `ingestion/`: plain-text loading, Docling conversion for structured documents, and deterministic chunking.
+- `ingestion/`: plain-text loading, Docling conversion for structured documents, policy/version identity metadata, and deterministic chunking.
 - `rag/`: embeddings, vector store, retrieval orchestration.
 - `llm/`: mock and OpenAI LLM providers.
 - `guardrails/`: deterministic safety checks.
@@ -48,13 +48,14 @@ See [docs/architecture.md](docs/architecture.md) for more detail.
 The default `mock/mock` configuration is a real local RAG flow with deterministic providers:
 
 1. local policy documents are loaded from `data/sample_docs` (Markdown/TXT directly, richer formats through Docling);
-2. documents are split into stable overlapping chunks;
-3. `MockEmbeddingProvider` creates deterministic feature-hashing embeddings with no network calls;
-4. the local JSON vector store ranks chunks with cosine similarity;
-5. low-relevance chunks are filtered before citations and UI display;
-6. `MockLLMProvider` selects the strongest supporting policy sentence and formats a concise cited answer;
-7. guardrails verify citations, refusals, and obvious unsafe requests;
-8. traces are written locally to SQLite.
+2. each extracted document receives stable policy, version, relative-path, and content-hash metadata;
+3. documents are split into stable overlapping chunks;
+4. `MockEmbeddingProvider` creates deterministic feature-hashing embeddings with no network calls;
+5. the local JSON vector store ranks chunks with cosine similarity;
+6. low-relevance chunks are filtered before citations and UI display;
+7. `MockLLMProvider` selects the strongest supporting policy sentence and formats a concise cited answer;
+8. guardrails verify citations, refusals, and obvious unsafe requests;
+9. traces are written locally to SQLite.
 
 This means tests, CI, local demos, and Docker smoke checks do not require `OPENAI_API_KEY` and do not incur provider cost. Optional OpenAI mode only swaps the embedding and LLM providers after you explicitly configure environment variables.
 
@@ -246,7 +247,7 @@ See [docs/limitations.md](docs/limitations.md).
 
 ## Roadmap
 
-- layout-aware citations and policy versioning on top of the Docling document model.
+- layout-aware citations, policy version comparison, and change-impact analysis on top of the Docling document model.
 - ChromaDB or pgvector adapter behind the existing vector-store interface.
 - Model-graded evaluation with strict cost controls.
 - Authentication and per-user rate limiting for hosted deployments.

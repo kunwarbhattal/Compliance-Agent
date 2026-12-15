@@ -43,6 +43,26 @@ def stable_document_id(source: str, text: str) -> str:
     return f"doc_{digest[:12]}"
 
 
+def stable_policy_id(source: str) -> str:
+    """Return a stable logical policy ID for one relative source path."""
+
+    normalized_source = source.replace("\\", "/").strip().lower()
+    digest = hashlib.sha1(normalized_source.encode()).hexdigest()
+    return f"policy_{digest[:12]}"
+
+
+def content_sha256(text: str) -> str:
+    """Return the hash of normalized extracted content for version tracking."""
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def stable_version_id(policy_id: str, text: str) -> str:
+    """Return a stable version ID for a policy's extracted content."""
+
+    return f"{policy_id}_v_{content_sha256(text)[:12]}"
+
+
 def extract_title(path: Path, text: str) -> str:
     for line in text.splitlines():
         match = re.match(r"^#{1,6}\s+(.+)$", line.strip())
@@ -71,16 +91,22 @@ def load_documents(directory: Path) -> list[Document]:
         if not text:
             continue
         source = path.name
+        relative_source = path.relative_to(directory).as_posix()
+        policy_id = stable_policy_id(relative_source)
         documents.append(
             Document(
-                id=stable_document_id(source, text),
+                id=stable_document_id(relative_source, text),
                 source=source,
                 title=extract_title(path, text),
                 text=text,
                 metadata={
                     "path": str(path),
+                    "relative_path": relative_source,
                     "extension": path.suffix.lower(),
                     "parser": parser,
+                    "policy_id": policy_id,
+                    "version_id": stable_version_id(policy_id, text),
+                    "content_sha256": content_sha256(text),
                 },
             )
         )

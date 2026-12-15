@@ -5,6 +5,7 @@ V1 is intentionally medium complexity: strong enough to demonstrate engineering 
 ## Current Limits
 
 - Docling-backed formats require the optional `documents` dependency and, for some PDF/image workflows, local model or OCR dependencies.
+- Policy and version IDs are currently derived during ingestion; historical version storage and change-impact analysis are not implemented yet.
 - JSON-backed local vector store, not a high-scale vector database.
 - Mock embeddings are deterministic approximations, not semantic embeddings.
 - Mock LLM provider extracts context sentences; it does not perform deep reasoning.

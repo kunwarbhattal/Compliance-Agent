@@ -31,7 +31,7 @@ Schemas live in `src/rag_compliance_assistant/api/schemas.py`.
 
 ### Ingestion
 
-The ingestion layer loads Markdown and TXT files with the lightweight built-in reader. The optional Docling adapter converts PDF, Office, HTML, CSV, image, and other supported formats to normalized Markdown before title extraction and deterministic chunking. Each document records the parser and source extension in metadata.
+The ingestion layer loads Markdown and TXT files with the lightweight built-in reader. The optional Docling adapter converts PDF, Office, HTML, CSV, image, and other supported formats to normalized Markdown before title extraction and deterministic chunking. Each document records the parser, source extension, relative path, stable policy ID, content-derived version ID, and SHA-256 content hash in metadata.
 
 Docling is optional because PDF and image conversion can require larger model and OCR dependencies. Plain-text ingestion and the test suite remain lightweight and deterministic without it.
 
@@ -81,7 +81,7 @@ The trace store writes SQLite records with:
 - query;
 - timestamp;
 - answer;
-- retrieved sources;
+- retrieved sources, policy IDs, and version IDs;
 - model provider;
 - embedding provider;
 - guardrail decision;
@@ -114,7 +114,7 @@ flowchart LR
 ## Extension Points
 
 - Add page-aware and layout-aware chunk metadata from the Docling document model.
-- Add policy versioning and document provenance on top of the Docling adapter.
+- Add a persisted policy registry, version comparison, and document provenance workflows on top of the ingestion metadata.
 - Add a ChromaDB adapter under `rag/`.
 - Add provider-specific cost counters under `observability/`.
 - Add model-graded evaluation under `eval/` with strict budget checks.

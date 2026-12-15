@@ -76,6 +76,9 @@ class TraceStore:
                 "chunk_index": result.chunk.chunk_index,
                 "score": round(result.score, 6),
                 "overlap_terms": result.overlap_terms,
+                "policy_id": result.chunk.metadata.get("policy_id"),
+                "version_id": result.chunk.metadata.get("version_id"),
+                "relative_path": result.chunk.metadata.get("relative_path"),
             }
             for result in retrieved_chunks
         ]

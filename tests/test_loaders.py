@@ -32,3 +32,18 @@ def test_supported_extensions_include_common_docling_formats() -> None:
     assert {".pdf", ".docx", ".pptx", ".xlsx", ".html"}.issubset(
         loaders.SUPPORTED_EXTENSIONS
     )
+
+
+def test_policy_identity_is_stable_while_version_changes(tmp_path: Path) -> None:
+    policy_path = tmp_path / "policies" / "access_control.md"
+    policy_path.parent.mkdir()
+    policy_path.write_text("# Access Control\n\nReview access quarterly.", encoding="utf-8")
+
+    first = loaders.load_documents(tmp_path)[0]
+    policy_path.write_text("# Access Control\n\nReview access monthly.", encoding="utf-8")
+    second = loaders.load_documents(tmp_path)[0]
+
+    assert first.metadata["relative_path"] == "policies/access_control.md"
+    assert first.metadata["policy_id"] == second.metadata["policy_id"]
+    assert first.metadata["version_id"] != second.metadata["version_id"]
+    assert first.metadata["content_sha256"] != second.metadata["content_sha256"]
