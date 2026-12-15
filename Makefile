@@ -1,8 +1,11 @@
-.PHONY: setup format lint type test coverage ingest eval api ui docker-build docker-up clean
+.PHONY: setup setup-documents format lint type test coverage ingest eval api ui docker-build docker-up clean
 
 setup:
 	python -m pip install --upgrade pip
 	python -m pip install -e ".[dev]"
+
+setup-documents:
+	python -m pip install -e ".[dev,documents]"
 
 format:
 	python -m ruff format .

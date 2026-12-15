@@ -33,7 +33,7 @@ Evaluation set -> RAG service -> retrieval metrics + answer heuristics -> JSON r
 Core package: `src/rag_compliance_assistant`
 
 - `api/`: FastAPI app, schemas, dependency wiring.
-- `ingestion/`: Markdown/TXT loading and deterministic chunking.
+- `ingestion/`: plain-text loading, Docling conversion for structured documents, and deterministic chunking.
 - `rag/`: embeddings, vector store, retrieval orchestration.
 - `llm/`: mock and OpenAI LLM providers.
 - `guardrails/`: deterministic safety checks.
@@ -47,7 +47,7 @@ See [docs/architecture.md](docs/architecture.md) for more detail.
 
 The default `mock/mock` configuration is a real local RAG flow with deterministic providers:
 
-1. local Markdown/TXT policy documents are loaded from `data/sample_docs`;
+1. local policy documents are loaded from `data/sample_docs` (Markdown/TXT directly, richer formats through Docling);
 2. documents are split into stable overlapping chunks;
 3. `MockEmbeddingProvider` creates deterministic feature-hashing embeddings with no network calls;
 4. the local JSON vector store ranks chunks with cosine similarity;
@@ -67,6 +67,14 @@ python -m venv .venv
 source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
+```
+
+To enable PDF, Office, HTML, image, CSV, and other Docling-supported formats:
+
+```bash
+python -m pip install -e ".[dev,documents]"
+# equivalent Make target:
+make setup-documents
 ```
 
 The default configuration uses mock providers and does not require cloud credentials.
@@ -228,7 +236,7 @@ No secrets are baked into the image. Use environment variables or local `.env` f
 
 ## Limitations
 
-- V1 supports Markdown and TXT documents. PDF ingestion is documented as a future extension.
+- Markdown and TXT files use the lightweight built-in reader. PDF, DOCX, PPTX, XLSX, HTML, CSV, image, and other supported formats use the optional Docling adapter.
 - The local vector store is a small JSON-backed abstraction for reproducibility, not a high-scale database.
 - Mock answer generation is deterministic and intentionally simple.
 - Groundedness is heuristic, not a substitute for human review or model-graded evaluation.
@@ -238,7 +246,7 @@ See [docs/limitations.md](docs/limitations.md).
 
 ## Roadmap
 
-- PDF parsing with careful dependency selection.
+- layout-aware citations and policy versioning on top of the Docling document model.
 - ChromaDB or pgvector adapter behind the existing vector-store interface.
 - Model-graded evaluation with strict cost controls.
 - Authentication and per-user rate limiting for hosted deployments.

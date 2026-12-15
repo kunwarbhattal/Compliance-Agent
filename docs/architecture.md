@@ -31,9 +31,9 @@ Schemas live in `src/rag_compliance_assistant/api/schemas.py`.
 
 ### Ingestion
 
-The ingestion layer loads Markdown and TXT files from `data/sample_docs`, extracts a title, creates stable document IDs, and chunks content by word count with overlap.
+The ingestion layer loads Markdown and TXT files with the lightweight built-in reader. The optional Docling adapter converts PDF, Office, HTML, CSV, image, and other supported formats to normalized Markdown before title extraction and deterministic chunking. Each document records the parser and source extension in metadata.
 
-PDF support is intentionally deferred because V1 prioritizes reliable local execution over dependency weight.
+Docling is optional because PDF and image conversion can require larger model and OCR dependencies. Plain-text ingestion and the test suite remain lightweight and deterministic without it.
 
 ### Embeddings
 
@@ -113,7 +113,8 @@ flowchart LR
 
 ## Extension Points
 
-- Add PDF parsing under `ingestion/`.
+- Add page-aware and layout-aware chunk metadata from the Docling document model.
+- Add policy versioning and document provenance on top of the Docling adapter.
 - Add a ChromaDB adapter under `rag/`.
 - Add provider-specific cost counters under `observability/`.
 - Add model-graded evaluation under `eval/` with strict budget checks.
